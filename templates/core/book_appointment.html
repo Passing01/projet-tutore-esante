@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Prendre un Rendez-vous - eSanteBF{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="glass-card p-4 border-0 shadow-sm border-top border-teal border-4 animate-fade-in">
+                <div class="text-center mb-4">
+                    <div class="bg-teal text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                        <i class="fa-solid fa-calendar-check fs-3"></i>
+                    </div>
+                    <h4 class="font-heading fw-bold">Réservation : Dr. {{ doctor.user.last_name }}</h4>
+                    <span class="badge bg-light text-dark border mt-1">{{ doctor.specialty }} - {{ doctor.hospital_clinic }}</span>
+                </div>
+
+                {% if form.slot.field.queryset.count == 0 %}
+                    <div class="alert alert-warning text-center">
+                        <i class="fa-solid fa-calendar-xmark fs-3 mb-2"></i><br>
+                        Ce praticien n'a aucun créneau disponible pour le moment.
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'book_appointment_doctors' %}" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left me-1"></i> Choisir un autre médecin</a>
+                    </div>
+                {% else %}
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3 bg-light p-3 rounded">
+                            {{ form.slot|as_crispy_field }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.reason|as_crispy_field }}
+                        </div>
+                        
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-teal btn-lg"><i class="fa-solid fa-check-circle me-2"></i> Confirmer la Réservation</button>
+                        </div>
+                        <div class="text-center mt-3">
+                            <a href="{% url 'book_appointment_doctors' %}" class="btn btn-link text-decoration-none text-muted small"><i class="fa-solid fa-arrow-left me-1"></i> Revenir à la liste</a>
+                        </div>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Mes Rendez-vous - eSanteBF{% endblock %}
+{% block content %}
+<div class="animate-fade-in">
+    <div class="mb-4">
+        <h2 class="font-heading fw-bold text-dark"><i class="fa-solid fa-calendar-check text-warning me-2"></i> Mes Rendez-vous</h2>
+        <p class="text-muted">Gérez vos consultations à venir et consultez votre historique.</p>
+    </div>
+    
+    <div class="glass-card p-4 border-0 shadow-sm border-top border-warning border-4 mb-4">
+        <h5 class="fw-bold mb-3">À venir</h5>
+        {% if upcoming_appointments %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light"><tr><th>Praticien</th><th>Date & Heure</th><th>Statut</th></tr></thead>
+                <tbody>
+                    {% for app in upcoming_appointments %}
+                        <tr>
+                            <td><strong class="text-dark d-block">Dr. {{ app.doctor.user.last_name }}</strong><small class="text-muted">{{ app.doctor.specialty }}</small></td>
+                            <td>
+                                <span class="d-block fw-semibold text-dark"><i class="fa-regular fa-calendar text-muted me-1"></i> {{ app.slot.date }}</span>
+                                <span class="badge bg-light text-dark border"><i class="fa-regular fa-clock text-muted me-1"></i> {{ app.slot.start_time|time:"H:i" }}</span>
+                            </td>
+                            <td>
+                                {% if app.status == 'PENDING' %}<span class="badge bg-warning text-dark"><i class="fa-solid fa-spinner fa-spin me-1"></i> En attente</span>
+                                {% elif app.status == 'CONFIRMED' %}<span class="badge bg-success"><i class="fa-solid fa-check me-1"></i> Confirmé</span>{% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4 bg-light rounded text-muted"><p class="small mb-0">Aucun rendez-vous à venir.</p></div>
+        {% endif %}
+    </div>
+
+    <div class="glass-card p-4 border-0 shadow-sm">
+        <h5 class="fw-bold mb-3">Historique</h5>
+        {% if past_appointments %}
+        <div class="table-responsive">
+            <table class="table table-sm text-muted">
+                <tbody>
+                    {% for app in past_appointments %}
+                        <tr>
+                            <td>{{ app.slot.date }}</td>
+                            <td>Dr. {{ app.doctor.user.last_name }}</td>
+                            <td>{% if app.status == 'COMPLETED' %}<span class="badge bg-info text-dark">Effectué</span>{% else %}<span class="badge bg-secondary">Annulé</span>{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4 bg-light rounded text-muted"><p class="small mb-0">Aucun historique.</p></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

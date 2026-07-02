@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block title %}Dossier Patient - {{ patient_obj.user.first_name }} {{ patient_obj.user.last_name }}{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="font-heading fw-bold text-dark mb-1"><i class="fa-solid fa-folder-open text-primary me-2"></i> Dossier Patient</h2>
+            <p class="text-muted mb-0">Historique clinique de <strong>{{ patient_obj.user.first_name }} {{ patient_obj.user.last_name }}</strong></p>
+        </div>
+        <a href="javascript:history.back()" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left me-1"></i> Retour</a>
+    </div>
+
+    {% if today_appointment %}
+    <!-- Action Bar: Consultation du jour détectée -->
+    <div class="alert alert-success shadow-sm border-0 d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <i class="fa-solid fa-calendar-check me-2 fs-5"></i>
+            <strong>Consultation en cours</strong> — RDV prévu à {{ today_appointment.slot.start_time|time:"H:i" }}
+        </div>
+        <div class="d-flex gap-2">
+            {% if today_appointment.status == 'CONFIRMED' %}
+                <a href="{% url 'add_medical_record' patient_obj.id %}" class="btn btn-primary btn-sm"><i class="fa-solid fa-notes-medical me-1"></i> Écrire sur le Dossier</a>
+                <a href="{% url 'create_prescription' today_appointment.id %}" class="btn btn-teal btn-sm"><i class="fa-solid fa-signature me-1"></i> Créer Ordonnance</a>
+            {% elif today_appointment.status == 'COMPLETED' %}
+                {% if today_appointment.prescription %}
+                    <a href="{% url 'prescription_detail' today_appointment.prescription.qr_code_signature %}" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-eye me-1"></i> Voir Ordonnance</a>
+                {% else %}
+                    <a href="{% url 'create_prescription' today_appointment.id %}" class="btn btn-outline-teal btn-sm"><i class="fa-solid fa-plus me-1"></i> Ajouter Ordonnance</a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- Patient Info Card -->
+        <div class="col-lg-4">
+            <div class="glass-card p-4 border-0 shadow-sm border-top border-teal border-4 h-100 position-sticky" style="top: 20px;">
+                <div class="text-center mb-4 border-bottom pb-3">
+                    <div class="bg-light text-teal rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width: 70px; height: 70px;">
+                        <i class="fa-solid fa-user-injured fs-2"></i>
+                    </div>
+                    <h5 class="font-heading fw-bold mb-1">{{ patient_obj.user.first_name }} {{ patient_obj.user.last_name }}</h5>
+                    <span class="badge bg-teal bg-opacity-10 text-teal font-monospace px-3 mt-1">ID: P-{{ patient_obj.id|stringformat:"05d" }}</span>
+                </div>
+                <div class="d-flex flex-column gap-3">
+                    <div class="d-flex justify-content-between border-bottom pb-2">
+                        <small class="text-muted"><i class="fa-solid fa-envelope text-teal me-2"></i> Email</small>
+                        <span class="fw-semibold text-dark small">{{ patient_obj.user.email }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between border-bottom pb-2">
+                        <small class="text-muted"><i class="fa-solid fa-dna text-teal me-2"></i> Groupe Sanguin</small>
+                        <span class="badge bg-danger fs-6 fw-bold">{% if patient_obj.blood_type %}{{ patient_obj.blood_type }}{% else %}N/D{% endif %}</span>
+                    </div>
+                    <div class="d-flex justify-content-between border-bottom pb-2">
+                        <small class="text-muted"><i class="fa-solid fa-cake-candles text-teal me-2"></i> Date de naissance</small>
+                        <span class="fw-semibold text-dark">{{ patient_obj.date_of_birth }}</span>
+                    </div>
+                    {% if patient_obj.emergency_contact %}
+                    <div class="d-flex justify-content-between border-bottom pb-2">
+                        <small class="text-muted"><i class="fa-solid fa-phone-flip text-teal me-2"></i> Urgence</small>
+                        <span class="fw-semibold text-danger small">{{ patient_obj.emergency_contact }}</span>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <small class="text-muted d-block mb-1"><i class="fa-solid fa-virus-slash text-teal me-2"></i> Allergies connues</small>
+                        <div class="p-2 bg-light rounded small border-start border-danger border-3">
+                            {% if patient_obj.allergies %}{{ patient_obj.allergies }}{% else %}<span class="text-muted">Néant</span>{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clinical History -->
+        <div class="col-lg-8">
+            <div class="glass-card p-4 border-0 shadow-sm border-top border-primary border-4 mb-4">
+                <h5 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-notes-medical me-2"></i> Historique des consultations</h5>
+                {% if medical_records %}
+                    <div class="d-flex flex-column gap-3">
+                        {% for record in medical_records %}
+                            <div class="border p-3 rounded bg-white shadow-sm border-start border-primary border-3">
+                                <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
+                                    <div>
+                                        <strong class="text-dark d-block">Dr. {{ record.doctor.user.last_name }}</strong>
+                                        <small class="text-muted">{{ record.doctor.specialty }}</small>
+                                    </div>
+                                    <span class="badge bg-light text-dark border h-100">{{ record.date }}</span>
+                                </div>
+                                <div class="row g-2 mb-3 text-center">
+                                    <div class="col-4">
+                                        <div class="bg-light p-2 rounded small h-100">
+                                            <span class="text-muted d-block" style="font-size: 0.7rem;">Tension</span>
+                                            <strong class="text-dark">{{ record.vitals_bp|default:"-" }}</strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="bg-light p-2 rounded small h-100">
+                                            <span class="text-muted d-block" style="font-size: 0.7rem;">Température</span>
+                                            <strong class="text-dark">{{ record.vitals_temp|default:"-" }}</strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="bg-light p-2 rounded small h-100">
+                                            <span class="text-muted d-block" style="font-size: 0.7rem;">Poids</span>
+                                            <strong class="text-dark">{{ record.vitals_weight|default:"-" }}</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <span class="small text-muted d-block"><i class="fa-solid fa-magnifying-glass-chart me-1"></i> Diagnostic</span>
+                                    <p class="text-dark small mb-0">{{ record.diagnosis }}</p>
+                                </div>
+                                <div class="mb-2">
+                                    <span class="small text-muted d-block"><i class="fa-solid fa-pills me-1"></i> Traitement</span>
+                                    <p class="text-dark small mb-0">{{ record.treatment_plan }}</p>
+                                </div>
+                                {% if record.lab_requests %}
+                                <div class="mb-2 bg-info bg-opacity-10 p-2 rounded">
+                                    <span class="small text-info fw-bold d-block"><i class="fa-solid fa-flask me-1"></i> Demandes Labo</span>
+                                    <p class="text-dark small mb-0">{{ record.lab_requests }}</p>
+                                </div>
+                                {% endif %}
+                                {% if record.imaging_requests %}
+                                <div class="mb-2 bg-warning bg-opacity-10 p-2 rounded">
+                                    <span class="small text-warning fw-bold d-block"><i class="fa-solid fa-x-ray me-1"></i> Demandes Imagerie</span>
+                                    <p class="text-dark small mb-0">{{ record.imaging_requests }}</p>
+                                </div>
+                                {% endif %}
+                                {% if record.lab_results %}
+                                <div class="mb-0 bg-success bg-opacity-10 p-2 rounded">
+                                    <span class="small text-success fw-bold d-block"><i class="fa-solid fa-clipboard-check me-1"></i> Résultats d'examens</span>
+                                    <p class="text-dark small mb-0">{{ record.lab_results }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5 bg-light rounded text-muted">
+                        <i class="fa-solid fa-notes-medical fs-1 mb-3"></i>
+                        <p class="mb-0">Ce patient n'a aucun antécédent clinique enregistré.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Prescriptions History -->
+            <div class="glass-card p-4 border-0 shadow-sm border-top border-teal border-4">
+                <h5 class="fw-bold mb-3 text-teal"><i class="fa-solid fa-file-prescription me-2"></i> Ordonnances délivrées</h5>
+                {% if prescriptions %}
+                    <div class="row g-3">
+                        {% for pres in prescriptions %}
+                            <div class="col-md-6">
+                                <div class="border p-3 rounded h-100 bg-white shadow-sm border-start border-teal border-3">
+                                    <h6 class="fw-bold text-dark mb-1 mt-1">Ordonnance</h6>
+                                    <small class="text-muted d-block mb-3"><i class="fa-regular fa-calendar me-1"></i> {{ pres.date_prescribed }}</small>
+                                    <a href="{% url 'prescription_detail' pres.qr_code_signature %}" class="btn btn-outline-teal btn-sm w-100"><i class="fa-solid fa-eye me-1"></i> Consulter</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4 bg-light rounded text-muted">
+                        <p class="small mb-0">Aucune ordonnance émise pour ce patient.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

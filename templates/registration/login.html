@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Connexion - eSanteBF{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center py-5">
+        <div class="col-lg-5 col-md-8">
+            <div class="glass-card p-5 border-0 shadow-lg animate-fade-in">
+                
+                <div class="text-center mb-4">
+                    <div class="bg-teal text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                        <i class="fa-solid fa-lock fs-3 text-info"></i>
+                    </div>
+                    <h2 class="font-heading fw-bold">Espace de Connexion</h2>
+                    <p class="text-muted small">Accédez à vos rendez-vous, ordonnances et dossiers</p>
+                </div>
+
+                <form method="post" action="{% url 'login' %}">
+                    {% csrf_token %}
+                    
+                    {{ form|crispy }}
+                    
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg"><i class="fa-solid fa-sign-in-alt me-2"></i> Se connecter</button>
+                    </div>
+                </form>
+
+                <hr class="my-4">
+
+                <div class="text-center">
+                    <p class="text-muted small mb-2">Vous n'avez pas de compte ?</p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'register_patient' %}" class="btn btn-sm btn-outline-teal"><i class="fa-solid fa-user-injured me-1"></i> Patient</a>
+                        <a href="{% url 'register_doctor' %}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-user-md me-1"></i> Praticien</a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

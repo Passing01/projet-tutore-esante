@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Mes Consultations - eSanteBF{% endblock %}
+{% block content %}
+<div class="animate-fade-in">
+    <div class="mb-4">
+        <h2 class="font-heading fw-bold text-dark"><i class="fa-solid fa-calendar-check text-primary me-2"></i> Mes Consultations</h2>
+        <p class="text-muted">Gérez vos consultations du jour, à venir et passées.</p>
+    </div>
+
+    <!-- Today's consultations -->
+    <div class="glass-card p-4 border-0 shadow-sm border-top border-teal border-4 mb-4">
+        <h5 class="fw-bold mb-3 text-teal"><i class="fa-solid fa-stethoscope me-2"></i> Consultations d'aujourd'hui</h5>
+        {% if today_appointments %}
+            <div class="list-group">
+                {% for app in today_appointments %}
+                    <div class="list-group-item p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            <span class="badge bg-teal text-white me-2">{{ app.slot.start_time|time:"H:i" }}</span>
+                            <strong class="text-dark">{{ app.patient }}</strong>
+                            {% if app.status == 'COMPLETED' %}<span class="badge bg-info ms-2">Effectué</span>{% endif %}
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'patient_history' app.patient.id %}" class="btn btn-sm btn-outline-info" title="Consulter le dossier"><i class="fa-solid fa-folder-open"></i></a>
+                            {% if app.status == 'CONFIRMED' %}
+                                <a href="{% url 'add_medical_record' app.patient.id %}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-notes-medical me-1"></i> Écrire Dossier</a>
+                                <a href="{% url 'create_prescription' app.id %}" class="btn btn-sm btn-teal"><i class="fa-solid fa-signature me-1"></i> Ordonnance</a>
+                            {% elif app.status == 'COMPLETED' %}
+                                {% if app.prescription %}
+                                    <a href="{% url 'prescription_detail' app.prescription.qr_code_signature %}" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-eye me-1"></i> Voir Ordonnance</a>
+                                {% else %}
+                                    <a href="{% url 'create_prescription' app.id %}" class="btn btn-sm btn-outline-teal"><i class="fa-solid fa-plus me-1"></i> Ordonnance</a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-4 bg-light text-muted rounded"><i class="fa-solid fa-mug-hot fs-1 mb-2"></i><p class="small mb-0">Aucun patient prévu aujourd'hui.</p></div>
+        {% endif %}
+    </div>
+
+    <!-- Upcoming -->
+    <div class="glass-card p-4 border-0 shadow-sm border-top border-primary border-4 mb-4">
+        <h5 class="fw-bold mb-3 text-primary"><i class="fa-regular fa-calendar-days me-2"></i> Agenda à venir</h5>
+        {% if upcoming_appointments %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light"><tr><th>Patient</th><th>Date</th><th>Heure</th><th>Action</th></tr></thead>
+                    <tbody>
+                        {% for app in upcoming_appointments %}
+                            <tr>
+                                <td><strong>{{ app.patient }}</strong></td>
+                                <td><i class="fa-regular fa-calendar text-muted me-1"></i> {{ app.slot.date }}</td>
+                                <td><span class="badge bg-light text-dark border">{{ app.slot.start_time|time:"H:i" }}</span></td>
+                                <td><a href="{% url 'patient_history' app.patient.id %}" class="btn btn-sm btn-outline-info"><i class="fa-solid fa-folder-open me-1"></i> Dossier</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4 bg-light rounded text-muted"><p class="small mb-0">Aucune consultation confirmée à venir.</p></div>
+        {% endif %}
+    </div>
+
+    <!-- Past -->
+    <div class="glass-card p-4 border-0 shadow-sm">
+        <h5 class="fw-bold mb-3">Historique des consultations effectuées</h5>
+        {% if past_appointments %}
+            <div class="table-responsive">
+                <table class="table table-sm text-muted">
+                    <thead class="table-light"><tr><th>Patient</th><th>Date</th></tr></thead>
+                    <tbody>
+                        {% for app in past_appointments %}
+                            <tr>
+                                <td>{{ app.patient }}</td>
+                                <td>{{ app.slot.date }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4 bg-light rounded text-muted"><p class="small mb-0">Aucun historique.</p></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

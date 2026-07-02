@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Chat & Messagerie - eSanteBF{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in" style="height: calc(100vh - 120px);">
+    <div class="row g-0 h-100 bg-white rounded shadow-sm overflow-hidden border">
+        <!-- Contacts Sidebar -->
+        <div class="col-md-4 col-lg-3 border-end h-100 d-flex flex-column bg-light">
+            <div class="p-3 border-bottom bg-white">
+                <h5 class="font-heading fw-bold mb-0 text-dark"><i class="fa-brands fa-rocketchat text-teal me-2"></i> Conversations</h5>
+            </div>
+            
+            <div class="flex-grow-1 overflow-auto">
+                <div class="list-group list-group-flush">
+                    <!-- New Message Button -->
+                    <button type="button" class="list-group-item list-group-item-action py-3 text-center text-teal fw-bold bg-light" data-bs-toggle="modal" data-bs-target="#newMessageModal">
+                        <i class="fa-solid fa-plus-circle me-1"></i> Nouvelle Discussion
+                    </button>
+
+                    {% for u in users_chatted %}
+                        <a href="{% url 'messages_inbox' %}?user_id={{ u.id }}" class="list-group-item list-group-item-action py-3 {% if active_chat_user and active_chat_user.id == u.id %}bg-teal bg-opacity-10 border-start border-teal border-4{% else %}border-start border-transparent border-4{% endif %}">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px;">
+                                    <i class="fa-solid fa-user"></i>
+                                </div>
+                                <div class="overflow-hidden">
+                                    <h6 class="mb-0 fw-bold text-dark text-truncate">
+                                        {% if u.doctor_profile %}Dr. {{ u.last_name }}{% else %}{{ u.first_name }} {{ u.last_name }}{% endif %}
+                                    </h6>
+                                    <small class="text-muted d-block text-truncate">
+                                        {% if u.doctor_profile %}{{ u.doctor_profile.specialty }}{% else %}Patient{% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                        </a>
+                    {% empty %}
+                        <div class="p-4 text-center text-muted small">Aucune conversation active. Cliquez sur Nouvelle Discussion pour commencer.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="col-md-8 col-lg-9 h-100 d-flex flex-column bg-white">
+            {% if active_chat_user %}
+                <!-- Chat Header -->
+                <div class="p-3 border-bottom bg-white d-flex align-items-center gap-3">
+                    <div class="bg-teal text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0 fw-bold text-dark">
+                            {% if active_chat_user.doctor_profile %}Dr. {{ active_chat_user.last_name }}{% else %}{{ active_chat_user.first_name }} {{ active_chat_user.last_name }}{% endif %}
+                        </h5>
+                        <small class="text-teal fw-bold">En ligne sécurisée</small>
+                    </div>
+                </div>
+
+                <!-- Messages Thread -->
+                <div class="flex-grow-1 p-4 overflow-auto" style="background-color: #f8fafc;">
+                    <div class="d-flex flex-column gap-3">
+                        {% for msg in chat_history %}
+                            {% if msg.sender == user %}
+                                <!-- Mon message (Droite) -->
+                                <div class="align-self-end text-end" style="max-width: 75%;">
+                                    <div class="bg-teal text-white p-3 rounded-3 shadow-sm text-start" style="border-bottom-right-radius: 0 !important; line-height: 1.4;">
+                                        {{ msg.body }}
+                                    </div>
+                                    <small class="text-muted" style="font-size: 0.7rem;">{{ msg.timestamp|time:"H:i" }} {% if msg.is_read %}<i class="fa-solid fa-check-double text-info"></i>{% else %}<i class="fa-solid fa-check"></i>{% endif %}</small>
+                                </div>
+                            {% else %}
+                                <!-- Message de l'autre (Gauche) -->
+                                <div class="align-self-start" style="max-width: 75%;">
+                                    <div class="bg-white text-dark p-3 rounded-3 shadow-sm border" style="border-bottom-left-radius: 0 !important; line-height: 1.4;">
+                                        {{ msg.body }}
+                                    </div>
+                                    <small class="text-muted" style="font-size: 0.7rem;">{{ msg.timestamp|time:"H:i" }}</small>
+                                </div>
+                            {% endif %}
+                        {% empty %}
+                            <div class="text-center text-muted py-5">
+                                <span class="badge bg-light text-dark border">Début de la conversation sécurisée</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Message Input -->
+                <div class="p-3 border-top bg-white">
+                    <form method="post" action="{% url 'messages_inbox' %}?user_id={{ active_chat_user.id }}" class="d-flex gap-2">
+                        {% csrf_token %}
+                        <div class="d-none">
+                            {{ form.receiver }}
+                        </div>
+                        <input type="text" name="body" class="form-control form-control-lg bg-light border-0" placeholder="Écrivez votre message..." required autocomplete="off">
+                        <button type="submit" class="btn btn-teal rounded-circle" style="width: 50px; height: 50px;"><i class="fa-solid fa-paper-plane"></i></button>
+                    </form>
+                </div>
+            {% else %}
+                <!-- Empty State -->
+                <div class="h-100 d-flex flex-column justify-content-center align-items-center bg-light text-muted">
+                    <div class="bg-white rounded-circle d-flex align-items-center justify-content-center shadow-sm mb-3" style="width: 80px; height: 80px;">
+                        <i class="fa-brands fa-rocketchat fs-1 text-teal"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark">Vos messages eSanteBF</h5>
+                    <p class="small text-center" style="max-width: 300px;">Sélectionnez une conversation dans le menu de gauche ou démarrez une nouvelle discussion.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nouvelle Discussion -->
+<div class="modal fade" id="newMessageModal" tabindex="-1" aria-labelledby="newMessageModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-teal text-white border-0">
+        <h5 class="modal-title font-heading" id="newMessageModalLabel">Nouvelle Discussion</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="post" action="{% url 'messages_inbox' %}">
+          <div class="modal-body">
+              {% csrf_token %}
+              {{ form|crispy }}
+          </div>
+          <div class="modal-footer border-0 bg-light">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+            <button type="submit" class="btn btn-teal">Envoyer</button>
+          </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Rédiger une Ordonnance Électronique - eSanteBF{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-teal text-decoration-none">Accueil</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-teal text-decoration-none">Tableau de Bord</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Nouvelle Ordonnance</li>
+                </ol>
+            </nav>
+
+            <div class="glass-card p-5 border-0 shadow-lg animate-fade-in">
+                <div class="text-center mb-4">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px; background-color: var(--primary) !important;">
+                        <i class="fa-solid fa-signature fs-3 text-info"></i>
+                    </div>
+                    <h2 class="font-heading fw-bold">Rédiger une Ordonnance Électronique</h2>
+                    <p class="text-muted small">
+                        Destinataire : <strong>{{ patient.user.first_name }} {{ patient.user.last_name }}</strong> &bull;
+                        Consultation du : <strong>{{ appointment.date }}</strong>
+                    </p>
+                </div>
+
+                <div class="alert alert-info border-0 shadow-sm mb-4 small" role="alert">
+                    <i class="fa-solid fa-shield-halved me-2"></i>
+                    <strong>Signature numérique automatique :</strong> Après validation, cette ordonnance recevra un jeton UUID de sécurité cryptographique scannable en pharmacie pour authentification.
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {{ form|crispy }}
+                    
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg"><i class="fa-solid fa-signature me-2"></i> Valider et Signer Numériquement</button>
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'dashboard' %}" class="btn btn-link text-decoration-none text-muted small"><i class="fa-solid fa-arrow-left me-1"></i> Annuler et retourner au tableau de bord</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

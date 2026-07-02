@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Ordonnance #{{ prescription.qr_code_signature.hex|slice:":8"|upper }} - eSanteBF{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Non-printable top action bar -->
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print animate-fade-in">
+        <a href="javascript:history.back()" class="btn btn-outline-teal"><i class="fa-solid fa-arrow-left me-2"></i> Retour</a>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary" onclick="window.print()"><i class="fa-solid fa-print me-2"></i> Imprimer cette Ordonnance</button>
+        </div>
+    </div>
+
+    <!-- Official Prescription Sheet -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="prescription-sheet animate-fade-in">
+                <!-- Top Header: Doctor and State emblem -->
+                <div class="prescription-header d-flex justify-content-between align-items-start">
+                    <div class="prescription-doctor-info text-dark">
+                        <h4 class="font-heading fw-bold mb-1 text-teal">Dr. {{ prescription.doctor.user.first_name }} {{ prescription.doctor.user.last_name }}</h4>
+                        <p class="mb-0 small text-muted"><i class="fa-solid fa-stethoscope text-teal me-1"></i> {{ prescription.doctor.specialty }}</p>
+                        <p class="mb-0 small text-muted"><i class="fa-solid fa-hospital-user text-teal me-1"></i> {{ prescription.doctor.hospital_clinic }}</p>
+                        <p class="mb-0 small text-muted font-monospace"><i class="fa-solid fa-phone text-teal me-1"></i> Tel: {{ prescription.doctor.phone }}</p>
+                    </div>
+
+                    <div class="text-end text-dark d-none d-sm-block">
+                        <small class="fw-bold text-uppercase d-block" style="letter-spacing: 1px;">Burkina Faso</small>
+                        <small class="text-muted italic small" style="font-size: 0.7rem;">La patrie ou la mort, nous vaincrons</small>
+                        <div class="d-flex justify-content-end gap-1 mt-1">
+                            <span style="width: 8px; height: 8px; border-radius: 50%; background-color: red; display: inline-block;"></span>
+                            <span style="width: 8px; height: 8px; border-radius: 50%; background-color: #fcd116; display: inline-block;"></span>
+                            <span style="width: 8px; height: 8px; border-radius: 50%; background-color: green; display: inline-block;"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Date and Patient Context -->
+                <div class="row mb-5 text-dark">
+                    <div class="col-sm-6">
+                        <span class="text-muted small d-block">Patient :</span>
+                        <h5 class="fw-bold mb-1">{{ prescription.patient.user.first_name }} {{ prescription.patient.user.last_name }}</h5>
+                        <p class="mb-0 small text-muted">Date de naissance : {{ prescription.patient.date_of_birth }}</p>
+                        <p class="mb-0 small text-muted">Groupe Sanguin : <strong>{% if prescription.patient.blood_type %}{{ prescription.patient.blood_type }}{% else %}Non défini{% endif %}</strong></p>
+                    </div>
+
+                    <div class="col-sm-6 text-sm-end mt-3 mt-sm-0">
+                        <span class="text-muted small d-block">Fait le :</span>
+                        <strong class="text-dark"><i class="fa-regular fa-calendar me-1"></i> {{ prescription.date_prescribed }}</strong>
+                    </div>
+                </div>
+
+                <!-- Prescription Title -->
+                <div class="prescription-title-box">
+                    <h2 class="prescription-title">ORDONNANCE</h2>
+                    <span class="badge bg-light text-muted border font-monospace px-3 py-2">REF: #{{ prescription.qr_code_signature.hex|slice:":12"|upper }}</span>
+                </div>
+
+                <!-- Prescribed Medications -->
+                <div class="prescription-body text-dark mb-5">
+                    <h5 class="font-heading fw-bold text-teal mb-3"><i class="fa-solid fa-pills me-2"></i> Posologies &amp; Traitement</h5>
+                    <div class="p-3 bg-light rounded border-start border-teal border-3" style="font-size: 1.1rem; line-height: 1.8; white-space: pre-line;">{{ prescription.medications }}</div>
+
+                    {% if prescription.instructions %}
+                    <h5 class="font-heading fw-bold text-teal mb-3 mt-4"><i class="fa-solid fa-heart-pulse me-2"></i> Conseils d'usage &amp; Hygiène</h5>
+                    <div class="p-3 bg-light rounded border-start border-info border-3 text-muted small" style="line-height: 1.6; white-space: pre-line;">{{ prescription.instructions }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Dispensation Status -->
+                <div class="mb-4 p-3 rounded border {% if prescription.is_dispensed %}bg-success bg-opacity-10 border-success{% else %}bg-warning bg-opacity-10 border-warning{% endif %}">
+                    <div class="d-flex align-items-center gap-2">
+                        {% if prescription.is_dispensed %}
+                            <i class="fa-solid fa-check-circle text-success fs-4"></i>
+                            <div>
+                                <strong class="text-success">Ordonnance délivrée</strong>
+                                <span class="text-muted small d-block">Les médicaments ont été remis au patient.</span>
+                            </div>
+                        {% else %}
+                            <i class="fa-solid fa-clock text-warning fs-4"></i>
+                            <div>
+                                <strong class="text-warning">En attente de délivrance</strong>
+                                <span class="text-muted small d-block">Le patient doit présenter cette ordonnance en pharmacie.</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Secure signature and REAL QR Code -->
+                <div class="prescription-signature-box">
+                    <div class="text-dark">
+                        <h6 class="fw-bold mb-1"><i class="fa-solid fa-shield-halved text-success me-1"></i> Signature Électronique eSanteBF</h6>
+                        <p class="text-muted small mb-1" style="max-width: 450px;">
+                            Cette ordonnance a été validée numériquement par Dr. {{ prescription.doctor.user.last_name }}.
+                            Les pharmacies peuvent vérifier son authenticité en scannant le QR code ci-contre.
+                        </p>
+                        <small class="text-muted font-monospace d-block mt-2" style="word-break: break-all;">Jeton : {{ prescription.qr_code_signature }}</small>
+                    </div>
+
+                    <!-- Real QR Code via API -->
+                    <div class="text-center">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data={{ request.build_absolute_uri }}" 
+                             alt="QR Code Ordonnance" 
+                             class="border rounded shadow-sm"
+                             style="width: 120px; height: 120px;">
+                        <small class="text-muted d-block mt-1" style="font-size: 0.65rem;">Scanner pour vérifier</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

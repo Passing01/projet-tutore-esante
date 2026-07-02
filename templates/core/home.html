@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}eSanteBF - Plateforme Numérique de Santé Publique{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-center text-lg-start">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6 animate-fade-in">
+                <span class="badge bg-success bg-opacity-25 text-teal mb-3 px-3 py-2 border border-success border-opacity-20 font-monospace">
+                    <i class="fa-solid fa-satellite-dish me-1 text-teal"></i> Santé Numérique au Burkina Faso
+                </span>
+                <h1 class="hero-title">
+                    Rapprocher la médecine de la population burkinabè
+                </h1>
+                <p class="lead text-light text-opacity-75 mb-4">
+                    eSanteBF est votre espace de santé personnel sécurisé. Prenez vos rendez-vous en ligne, consultez vos dossiers médicaux et ordonnances, et échangez confidentiellement avec vos médecins, tout en restant informé des campagnes nationales de santé publique.
+                </p>
+                <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg px-4"><i class="fa-solid fa-gauge me-2"></i> Accéder au Tableau de Bord</a>
+                    {% else %}
+                        <a href="{% url 'register_patient' %}" class="btn btn-accent btn-lg px-4"><i class="fa-solid fa-user-injured me-2"></i> Espace Patient</a>
+                        <a href="{% url 'register_doctor' %}" class="btn btn-outline-light btn-lg px-4"><i class="fa-solid fa-user-md me-2"></i> Espace Médecin</a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-block animate-fade-in" style="animation-delay: 0.2s;">
+                <div class="glass-card p-4 border-0 shadow-lg text-dark">
+                    <div class="d-flex align-items-center gap-3 mb-3 border-bottom pb-3">
+                        <div class="bg-teal text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                            <i class="fa-solid fa-shield-halved fs-4 text-info"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0 font-heading fw-bold">Dossier Médical Sécurisé</h5>
+                            <small class="text-muted">Conformité aux règles de confidentialité</small>
+                        </div>
+                    </div>
+                    
+                    <div class="row g-3 text-center">
+                        <div class="col-4">
+                            <div class="p-3 bg-light rounded shadow-sm border-top border-teal border-3">
+                                <h3 class="mb-0 text-teal fw-bold font-monospace">{{ stats.doctors }}</h3>
+                                <small class="text-muted small">Médecins</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-3 bg-light rounded shadow-sm border-top border-info border-3">
+                                <h3 class="mb-0 text-info fw-bold font-monospace">{{ stats.patients }}</h3>
+                                <small class="text-muted small">Patients</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-3 bg-light rounded shadow-sm border-top border-warning border-3">
+                                <h3 class="mb-0 text-warning fw-bold font-monospace">{{ stats.consultations }}</h3>
+                                <small class="text-muted small">Consultations</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 p-3 bg-info bg-opacity-10 border border-info border-opacity-20 rounded text-start">
+                        <small class="d-block text-dark fw-bold mb-1"><i class="fa-solid fa-circle-exclamation me-1 text-info"></i> Note d'usage :</small>
+                        <p class="mb-0 text-muted small">
+                            Ce service permet la dématérialisation des ordonnances électroniques (ordonnance munie d'une signature sécurisée) utilisables dans les pharmacies conventionnées du Burkina.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Urgent Health Alerts -->
+{% if urgent_alerts %}
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="d-flex align-items-center gap-2 mb-4">
+            <span class="spinner-grow spinner-grow-sm text-danger" role="status" aria-hidden="true"></span>
+            <h2 class="h4 mb-0 text-danger font-heading fw-bold"><i class="fa-solid fa-triangle-exclamation me-2"></i> Alertes Sanitaires Nationales Urgentes</h2>
+        </div>
+        
+        <div class="row g-4">
+            {% for alert in urgent_alerts %}
+                <div class="col-md-6">
+                    <div class="premium-card h-100 border-danger border-opacity-25" style="border-left: 5px solid var(--danger);">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="badge badge-urgent"><i class="fa-solid fa-triangle-exclamation me-1"></i> {{ alert.get_category_display }}</span>
+                                <small class="text-muted"><i class="fa-solid fa-calendar-day me-1"></i> {{ alert.published_date }}</small>
+                            </div>
+                            <h3 class="h5 font-heading fw-bold mb-2">{{ alert.title }}</h3>
+                            <p class="text-muted small mb-3">{{ alert.summary }}</p>
+                            <a href="{% url 'article_detail' alert.slug %}" class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-book-open me-1"></i> Lire les recommandations</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Problem and Solution (Contexte) -->
+<section class="py-5 bg-light border-top border-bottom border-light-subtle">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-5 order-lg-2">
+                <div class="p-4 bg-white rounded shadow-sm border border-secondary border-opacity-10">
+                    <h4 class="font-heading mb-4 text-teal fw-bold border-bottom pb-2"><i class="fa-solid fa-circle-question me-2"></i> Les Enjeux Nationaux</h4>
+                    <ul class="list-unstyled mb-0">
+                        <li class="d-flex gap-3 mb-3">
+                            <i class="fa-solid fa-circle-xmark text-danger fs-5 mt-1"></i>
+                            <div>
+                                <strong>Files d'attentes critiques</strong>
+                                <p class="text-muted small mb-0">Plusieurs heures d'attente aux CHU/CSPS pour de simples prises de constantes ou consultations ordinaires.</p>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3 mb-3">
+                            <i class="fa-solid fa-circle-xmark text-danger fs-5 mt-1"></i>
+                            <div>
+                                <strong>Dossiers physiques perdus</strong>
+                                <p class="text-muted small mb-0">L'absence de dossiers informatisés entraîne la perte d'historique médical pour les maladies chroniques.</p>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <i class="fa-solid fa-circle-xmark text-danger fs-5 mt-1"></i>
+                            <div>
+                                <strong>Ordonnances illisibles / falsifiées</strong>
+                                <p class="text-muted small mb-0">Des prescriptions sur papier manuscrit parfois mal déchiffrées en pharmacie ou sujettes aux fraudes.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="col-lg-7 order-lg-1">
+                <span class="text-teal font-monospace fw-bold text-uppercase d-block mb-2">Pourquoi eSanteBF ?</span>
+                <h2 class="font-heading fw-bold mb-4">Une réponse concrète aux défis de notre système sanitaire</h2>
+                <p class="text-muted">
+                    Au Burkina Faso, la gestion traditionnelle des services de santé fait face à des obstacles d'infrastructures et de logistique. <strong>eSanteBF</strong> se présente comme une alternative technologique, centralisant les modules fondamentaux de la relation soignant-soigné.
+                </p>
+                <div class="row g-4 mt-2">
+                    <div class="col-sm-6">
+                        <div class="d-flex gap-3">
+                            <div class="text-teal fs-3"><i class="fa-solid fa-calendar-check"></i></div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Rendez-vous programmés</h6>
+                                <p class="text-muted small mb-0">Planification des créneaux horaires des médecins, évitant l'encombrement des salles d'attente.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex gap-3">
+                            <div class="text-teal fs-3"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Ordonnances à signature unique</h6>
+                                <p class="text-muted small mb-0">Attribution d'une signature sécurisée UUID représentée sous forme de QR code scannable.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex gap-3">
+                            <div class="text-teal fs-3"><i class="fa-solid fa-notes-medical"></i></div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Dossier de suivi informatisé</h6>
+                                <p class="text-muted small mb-0">Regroupement des antécédents, des constantes vitales et des prescriptions sur un profil sécurisé unique.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex gap-3">
+                            <div class="text-teal fs-3"><i class="fa-solid fa-comment-medical"></i></div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Messagerie sécurisée</h6>
+                                <p class="text-muted small mb-0">Ligne directe confidentielle entre le patient et ses praticiens référents.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Public Health Awareness Grid -->
+<section id="sensibilisation" class="py-5 bg-white">
+    <div class="container">
+        <div class="text-center max-width-md mx-auto mb-5">
+            <span class="text-teal font-monospace fw-bold text-uppercase d-block mb-2"><i class="fa-solid fa-bullhorn me-1"></i> Sensibilisation &amp; Prévention</span>
+            <h2 class="font-heading fw-bold">Actualités de Santé Publique</h2>
+            <p class="text-muted">Retrouvez les conseils de nos experts et les informations indispensables pour vous et vos proches.</p>
+        </div>
+        
+        <div class="row g-4">
+            {% for article in all_articles %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="premium-card h-100">
+                        {% if article.image_url %}
+                            <img src="{{ article.image_url }}" alt="{{ article.title }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-teal text-white d-flex align-items-center justify-content-center card-img-top" style="height: 200px;">
+                                <i class="fa-solid fa-laptop-medical fs-1 text-info"></i>
+                            </div>
+                        {% endif %}
+                        <div class="card-body d-flex flex-column p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge bg-teal bg-opacity-10 text-teal">{{ article.get_category_display }}</span>
+                                <small class="text-muted">{{ article.published_date }}</small>
+                            </div>
+                            <h4 class="card-title h5 font-heading fw-bold mb-3">{{ article.title }}</h4>
+                            <p class="text-muted small flex-grow-1">{{ article.summary }}</p>
+                            <a href="{% url 'article_detail' article.slug %}" class="btn btn-link text-teal p-0 mt-3 text-decoration-none fw-bold"><i class="fa-solid fa-circle-arrow-right me-1"></i> Lire l'article complet</a>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-center py-5">
+                    <i class="fa-solid fa-folder-open text-muted fs-1 mb-3"></i>
+                    <p class="text-muted">Aucun article de sensibilisation disponible pour le moment.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action cards for Registration -->
+{% if not user.is_authenticated %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-5">
+                <div class="premium-card p-4 text-center bg-white border-top border-teal border-4 h-100">
+                    <div class="text-teal fs-1 mb-3"><i class="fa-solid fa-hospital-user"></i></div>
+                    <h3 class="font-heading fw-bold mb-2">Espace Citoyen / Patient</h3>
+                    <p class="text-muted small mb-4">
+                        Créez votre dossier médical virtuel, gérez vos constantes et prenez rendez-vous en ligne avec les médecins spécialistes de votre choix dans les structures de santé de référence.
+                    </p>
+                    <a href="{% url 'register_patient' %}" class="btn btn-primary"><i class="fa-solid fa-plus me-1"></i> Créer mon compte Patient</a>
+                </div>
+            </div>
+            
+            <div class="col-md-5">
+                <div class="premium-card p-4 text-center bg-white border-top border-primary border-4 h-100">
+                    <div class="text-primary fs-1 mb-3"><i class="fa-solid fa-user-md"></i></div>
+                    <h3 class="font-heading fw-bold mb-2">Espace Praticien / Médecin</h3>
+                    <p class="text-muted small mb-4">
+                        Gérez votre file de consultations, accédez à l'historique de vos patients, signez de façon sécurisée vos ordonnances électroniques et communiquez de manière confidentielle.
+                    </p>
+                    <a href="{% url 'register_doctor' %}" class="btn btn-outline-teal"><i class="fa-solid fa-plus me-1"></i> S'inscrire comme Médecin</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

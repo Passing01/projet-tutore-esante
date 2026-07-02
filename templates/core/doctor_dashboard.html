@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Tableau de Bord Médecin - eSanteBF{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="dashboard-header-bg mb-4 p-4 rounded text-white shadow-sm" style="background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%);">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2 class="font-heading fw-bold mb-1"><i class="fa-solid fa-user-md me-2 text-info"></i> Dr. {{ doctor.user.first_name }} {{ doctor.user.last_name }}</h2>
+                <p class="mb-0 text-white-50"><i class="fa-solid fa-stethoscope text-teal me-1"></i> {{ doctor.specialty }} - {{ doctor.hospital_clinic }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-4 text-center">
+        <div class="col-md-3">
+            <div class="bg-white p-3 rounded shadow-sm border-start border-teal border-4">
+                <h6 class="text-muted small text-uppercase">Aujourd'hui</h6>
+                <h3 class="fw-bold text-teal mb-0">{{ today_count }}</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="bg-white p-3 rounded shadow-sm border-start border-primary border-4">
+                <h6 class="text-muted small text-uppercase">À venir</h6>
+                <h3 class="fw-bold text-primary mb-0">{{ upcoming_count }}</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="bg-white p-3 rounded shadow-sm border-start border-warning border-4">
+                <h6 class="text-muted small text-uppercase">En attente</h6>
+                <h3 class="fw-bold text-warning mb-0">{{ pending_appointments.count }}</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="bg-white p-3 rounded shadow-sm border-start border-info border-4">
+                <h6 class="text-muted small text-uppercase">Effectuées</h6>
+                <h3 class="fw-bold text-info mb-0">{{ completed_count }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Requests Only -->
+    <div class="glass-card p-4 border-0 shadow-sm">
+        <h5 class="fw-bold text-warning mb-3"><i class="fa-solid fa-clock me-2"></i> Nouvelles demandes de RDV</h5>
+        {% if pending_appointments %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <tbody>
+                        {% for app in pending_appointments %}
+                            <tr>
+                                <td><strong>{{ app.patient }}</strong></td>
+                                <td><span class="badge bg-light text-dark border">{{ app.slot.date }} à {{ app.slot.start_time|time:"H:i" }}</span></td>
+                                <td class="text-end">
+                                    <a href="{% url 'change_appointment_status' app.id 'CONFIRMED' %}" class="btn btn-sm btn-success"><i class="fa-solid fa-check"></i> Accepter</a>
+                                    <a href="{% url 'change_appointment_status' app.id 'CANCELLED' %}" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-xmark"></i> Refuser</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4 bg-light rounded text-muted">
+                <i class="fa-solid fa-check-circle fs-1 mb-2 text-success"></i>
+                <p class="small mb-0">Aucune demande en attente. Tout est à jour.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

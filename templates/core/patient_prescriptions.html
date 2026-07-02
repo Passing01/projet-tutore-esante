@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Mes Ordonnances - eSanteBF{% endblock %}
+{% block content %}
+<div class="animate-fade-in">
+    <div class="mb-4">
+        <h2 class="font-heading fw-bold text-dark"><i class="fa-solid fa-file-prescription text-teal me-2"></i> Mes Ordonnances</h2>
+        <p class="text-muted">Toutes vos prescriptions médicales électroniques.</p>
+    </div>
+    <div class="glass-card p-4 border-0 shadow-sm border-top border-teal border-4 mb-4">
+        {% if prescriptions %}
+            <div class="row g-3">
+                {% for pres in prescriptions %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="border p-3 rounded h-100 position-relative bg-white shadow-sm">
+                            <span class="badge bg-light text-dark border font-monospace position-absolute top-0 end-0 m-2">#{{ pres.qr_code_signature.hex|slice:":6"|upper }}</span>
+                            <h6 class="fw-bold text-teal mb-1 mt-2">Ordonnance</h6>
+                            <small class="text-muted d-block mb-3">Date : {{ pres.date_prescribed }}</small>
+                            <a href="{% url 'prescription_detail' pres.qr_code_signature %}" class="btn btn-teal btn-sm w-100 mt-2"><i class="fa-solid fa-eye me-1"></i> Consulter l'ordonnance</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5 bg-light rounded text-muted">
+                <i class="fa-solid fa-file-prescription fs-1 mb-3"></i>
+                <p class="mb-0">Aucune ordonnance émise.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

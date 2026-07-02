@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Création de Profil Praticien - eSanteBF{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="glass-card p-5 border-0 shadow-lg animate-fade-in">
+                
+                <div class="text-center mb-5">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px; background-color: var(--primary) !important;">
+                        <i class="fa-solid fa-user-md fs-3 text-info"></i>
+                    </div>
+                    <h2 class="font-heading fw-bold">Inscription Profil Praticien / Médecin</h2>
+                    <p class="text-muted small">Créez votre profil professionnel pour gérer vos consultations hospitalières, signer vos ordonnances et suivre vos patients</p>
+                </div>
+
+                <form method="post" action="{% url 'register_doctor' %}">
+                    {% csrf_token %}
+                    
+                    <h5 class="font-heading fw-bold text-primary border-bottom pb-2 mb-3"><i class="fa-solid fa-key me-2"></i> Identifiants sécurisés</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form.username|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.email|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.password1|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.password2|as_crispy_field }}
+                        </div>
+                    </div>
+
+                    <h5 class="font-heading fw-bold text-primary border-bottom pb-2 mb-3 mt-4"><i class="fa-solid fa-id-card-clip me-2"></i> Identité &amp; Informations Professionnelles</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form.first_name|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.last_name|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.specialty|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.phone|as_crispy_field }}
+                        </div>
+                        <div class="col-12">
+                            {{ form.hospital_clinic|as_crispy_field }}
+                        </div>
+                        <div class="col-12">
+                            {{ form.bio|as_crispy_field }}
+                        </div>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg"><i class="fa-solid fa-user-md me-2"></i> Enregistrer mon profil de Médecin</button>
+                    </div>
+                </form>
+
+                <hr class="my-4">
+
+                <div class="text-center">
+                    <p class="text-muted small">Vous êtes déjà inscrit ? <a href="{% url 'login' %}" class="text-primary fw-bold text-decoration-none"><i class="fa-solid fa-sign-in-alt me-1"></i> Connectez-vous ici</a></p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

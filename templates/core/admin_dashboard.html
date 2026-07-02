@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Administration - eSanteBF{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="dashboard-header-bg mb-4 p-4 rounded text-white shadow-sm" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2 class="font-heading fw-bold mb-1"><i class="fa-solid fa-server me-2 text-info"></i> Console Administrateur</h2>
+                <p class="mb-0 text-white-50">Statistiques globales et gestion des utilisateurs.</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a href="{% url 'admin:index' %}" class="btn btn-outline-light"><i class="fa-solid fa-database me-2"></i> Django Admin</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4 text-center">
+        <div class="col-md-4">
+            <div class="glass-card p-4 shadow-sm border-0 border-top border-primary border-4 h-100 bg-white">
+                <i class="fa-solid fa-user-doctor fs-1 text-primary mb-2"></i>
+                <h3 class="fw-bold">{{ total_doctors }}</h3>
+                <h6 class="text-muted text-uppercase small">Médecins Inscrits</h6>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-card p-4 shadow-sm border-0 border-top border-success border-4 h-100 bg-white">
+                <i class="fa-solid fa-user-injured fs-1 text-success mb-2"></i>
+                <h3 class="fw-bold">{{ total_patients }}</h3>
+                <h6 class="text-muted text-uppercase small">Patients Actifs</h6>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-card p-4 shadow-sm border-0 border-top border-info border-4 h-100 bg-white">
+                <i class="fa-solid fa-calendar-check fs-1 text-info mb-2"></i>
+                <h3 class="fw-bold">{{ total_appointments }}</h3>
+                <h6 class="text-muted text-uppercase small">Rendez-vous globaux</h6>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card p-4 border-0 shadow-sm bg-white">
+        <h5 class="fw-bold mb-3"><i class="fa-solid fa-users text-dark me-2"></i> Dernières Inscriptions Système</h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle border-top">
+                <thead class="table-light">
+                    <tr>
+                        <th>Utilisateur</th>
+                        <th>Email</th>
+                        <th>Date d'inscription</th>
+                        <th>Rôle</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in recent_users %}
+                        <tr>
+                            <td><strong>{{ u.first_name }} {{ u.last_name }}</strong></td>
+                            <td>{{ u.email }}</td>
+                            <td>{{ u.date_joined|date:"d M Y H:i" }}</td>
+                            <td>
+                                {% if u.is_superuser %}<span class="badge bg-danger">Admin</span>
+                                {% elif u.doctor_profile %}<span class="badge bg-primary">Médecin</span>
+                                {% elif u.patient_profile %}<span class="badge bg-success">Patient</span>
+                                {% else %}<span class="badge bg-secondary">Inconnu</span>{% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

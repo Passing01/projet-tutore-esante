@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Gestion des Créneaux - eSanteBF{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="font-heading fw-bold text-dark"><i class="fa-solid fa-calendar-plus text-primary me-2"></i> Mes Créneaux de Disponibilité</h2>
+    </div>
+
+    <div class="row g-4">
+        <!-- Add Slot Form -->
+        <div class="col-lg-4">
+            <div class="glass-card p-4 border-0 shadow-sm border-top border-primary border-4 h-100">
+                <h5 class="fw-bold mb-3">Ajouter un créneau libre</h5>
+                <p class="text-muted small">Définissez un intervalle de temps où vous pourrez recevoir un patient. Ce créneau sera visible publiquement.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <button type="submit" class="btn btn-primary w-100 mt-3"><i class="fa-solid fa-plus me-2"></i> Rendre disponible</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Slots List -->
+        <div class="col-lg-8">
+            <div class="glass-card p-4 border-0 shadow-sm h-100">
+                <h5 class="fw-bold mb-4">Mes prochains créneaux</h5>
+                {% if slots %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Début</th>
+                                    <th>Fin</th>
+                                    <th>Statut de réservation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for slot in slots %}
+                                    <tr>
+                                        <td><strong><i class="fa-regular fa-calendar text-muted me-1"></i> {{ slot.date }}</strong></td>
+                                        <td><span class="badge bg-light text-dark border">{{ slot.start_time|time:"H:i" }}</span></td>
+                                        <td><span class="badge bg-light text-dark border">{{ slot.end_time|time:"H:i" }}</span></td>
+                                        <td>
+                                            {% if slot.is_booked %}
+                                                <span class="badge bg-warning text-dark"><i class="fa-solid fa-lock me-1"></i> Réservé par un patient</span>
+                                            {% else %}
+                                                <span class="badge bg-success"><i class="fa-solid fa-door-open me-1"></i> Libre</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5 text-muted bg-light rounded">
+                        <i class="fa-solid fa-calendar-xmark fs-1 mb-3"></i>
+                        <h5>Aucun créneau enregistré</h5>
+                        <p class="small">Vous n'avez défini aucune disponibilité pour les jours à venir.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

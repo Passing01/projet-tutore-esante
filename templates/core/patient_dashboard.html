@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Vue d'ensemble - eSanteBF{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="dashboard-header-bg mb-4 p-4 rounded bg-teal text-white shadow-sm" style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2 class="font-heading fw-bold mb-1"><i class="fa-solid fa-house-user me-2 text-info"></i> Bonjour, {{ patient.user.first_name }}</h2>
+                <p class="mb-0 text-white-50">Bienvenue sur votre vue d'ensemble eSanteBF.</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a href="{% url 'book_appointment_doctors' %}" class="btn btn-accent fw-bold"><i class="fa-solid fa-calendar-plus me-2"></i> Prendre un RDV</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Passeport Médical -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 border-0 shadow-sm border-top border-teal border-4 h-100">
+                <div class="text-center mb-4 border-bottom pb-3">
+                    <div class="bg-light text-teal rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width: 70px; height: 70px;">
+                        <i class="fa-solid fa-passport fs-2"></i>
+                    </div>
+                    <h5 class="font-heading fw-bold mb-1">Passeport Médical</h5>
+                    <span class="badge bg-teal bg-opacity-10 text-teal font-monospace px-3 mt-1">ID: P-{{ patient.id|stringformat:"05d" }}</span>
+                </div>
+                <div class="d-flex flex-column gap-3">
+                    <div class="d-flex justify-content-between border-bottom pb-2">
+                        <small class="text-muted"><i class="fa-solid fa-dna text-teal me-2"></i> Groupe Sanguin</small>
+                        <span class="badge bg-danger fs-6 fw-bold">{% if patient.blood_type %}{{ patient.blood_type }}{% else %}Non défini{% endif %}</span>
+                    </div>
+                    <div class="d-flex justify-content-between border-bottom pb-2">
+                        <small class="text-muted"><i class="fa-solid fa-cake-candles text-teal me-2"></i> Né(e) le</small>
+                        <span class="fw-semibold text-dark">{{ patient.date_of_birth }}</span>
+                    </div>
+                    {% if patient.emergency_contact %}
+                    <div class="d-flex justify-content-between border-bottom pb-2">
+                        <small class="text-muted"><i class="fa-solid fa-phone-flip text-teal me-2"></i> Urgence</small>
+                        <span class="fw-semibold text-danger small">{{ patient.emergency_contact }}</span>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <small class="text-muted d-block mb-1"><i class="fa-solid fa-virus-slash text-teal me-2"></i> Allergies connues</small>
+                        <div class="p-2 bg-light rounded small border-start border-danger border-3">
+                            {% if patient.allergies %}{{ patient.allergies }}{% else %}<span class="text-muted italic">Néant</span>{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prochain Rendez-vous -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 border-0 shadow-sm border-top border-warning border-4 h-100">
+                <h5 class="fw-bold mb-3 text-warning"><i class="fa-solid fa-bell me-2"></i> Prochain Rendez-vous</h5>
+                {% if upcoming_appointment %}
+                    <div class="border p-4 rounded bg-light text-center h-100 d-flex flex-column justify-content-center">
+                        <div class="mb-3">
+                            <i class="fa-solid fa-user-doctor fs-1 text-teal mb-2"></i>
+                            <strong class="d-block text-dark fs-5">Dr. {{ upcoming_appointment.doctor.user.last_name }}</strong>
+                            <span class="text-muted small d-block">{{ upcoming_appointment.doctor.specialty }}</span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-center gap-2 mt-2">
+                            <span class="badge bg-warning text-dark px-3 py-2 fs-6"><i class="fa-regular fa-calendar me-1"></i> {{ upcoming_appointment.slot.date }}</span>
+                            <span class="badge bg-white text-dark border px-3 py-2 fs-6"><i class="fa-regular fa-clock me-1"></i> {{ upcoming_appointment.slot.start_time|time:"H:i" }}</span>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5 bg-light rounded text-muted h-100 d-flex flex-column justify-content-center align-items-center">
+                        <i class="fa-regular fa-calendar-times fs-1 mb-3"></i>
+                        <p class="mb-0">Aucun rendez-vous prévu prochainement.</p>
+                        <a href="{% url 'book_appointment_doctors' %}" class="btn btn-outline-teal btn-sm mt-3"><i class="fa-solid fa-plus me-1"></i> Programmer</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
